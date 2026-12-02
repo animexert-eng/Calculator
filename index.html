@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator v2.0 — Scientific &amp; Standard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell" data-mode="standard">
+    <main class="calculator-container" aria-label="Calculator">
+      <!-- iOS Status Bar -->
+      <div class="ios-status-bar" aria-hidden="true">
+        <span class="time">9:41</span>
+        <div class="status-icons">
+          <span class="signal-icon">●●●●</span>
+          <span class="wifi-icon">Wi-Fi</span>
+          <span class="battery-icon">100%</span>
+        </div>
+      </div>
+
+      <!-- Top Control Toolbar -->
+      <header class="toolbar" aria-label="Calculator controls">
+        <div class="toolbar-group">
+          <button
+            type="button"
+            class="pill-btn"
+            id="modeToggleBtn"
+            aria-pressed="false"
+            title="Switch between Standard and Scientific mode (M)"
+          >
+            <span id="modeToggleLabel">Sci</span>
+          </button>
+          <button
+            type="button"
+            class="pill-btn hidden"
+            id="angleToggleBtn"
+            aria-label="Toggle angle unit between Degrees and Radians"
+            title="Toggle DEG / RAD (D)"
+          >
+            DEG
+          </button>
+        </div>
+
+        <div class="toolbar-group">
+          <button
+            type="button"
+            class="icon-btn"
+            id="historyToggleBtn"
+            aria-expanded="false"
+            aria-controls="historyPanel"
+            aria-label="Toggle calculation history"
+            title="Calculation history (H)"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span class="btn-label-sm">History</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="themeToggleBtn"
+            aria-pressed="false"
+            aria-label="Switch to light theme"
+            title="Toggle dark/light theme (T)"
+          >
+            <span id="themeIcon" aria-hidden="true">☀️</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Display Screen -->
+      <section class="display-container" aria-label="Calculator display">
+        <div class="display-meta-row">
+          <span class="mode-badge" id="modeBadge">Standard</span>
+          <button
+            type="button"
+            class="copy-btn"
+            id="copyResultBtn"
+            aria-label="Copy current result"
+            title="Copy result (Ctrl+C)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyBtnText">Copy</span>
+          </button>
+        </div>
+
+        <div class="calculation-preview" id="preview" aria-live="polite"></div>
+        <div class="display-text" id="display" role="status" aria-live="polite" tabindex="0">0</div>
+        <div class="error-banner" id="errorBanner" role="alert" aria-live="assertive"></div>
+      </section>
+
+      <!-- Keypad Area -->
+      <section class="keypad-wrapper" aria-label="Calculator keypad">
+        <!-- Scientific Keypad (hidden in Standard mode) -->
+        <div class="scientific-keypad" id="scientificKeypad" aria-label="Scientific functions">
+          <!-- Row 1 -->
+          <button type="button" class="btn btn-sci" id="secondFnBtn" data-action="second" aria-pressed="false">2nd</button>
+          <button type="button" class="btn btn-sci" data-action="paren" data-value="(">(</button>
+          <button type="button" class="btn btn-sci" data-action="paren" data-value=")">)</button>
+          <button type="button" class="btn btn-sci" data-action="pow" title="x to the power of y">x<sup>y</sup></button>
+          <button type="button" class="btn btn-sci" data-action="factorial" title="Factorial">x!</button>
+
+          <!-- Row 2 -->
+          <button type="button" class="btn btn-sci" data-action="sci-fn" data-fn="sin" data-alt-fn="asin" data-label="sin" data-alt-label="sin⁻¹">sin</button>
+          <button type="button" class="btn btn-sci" data-action="sci-fn" data-fn="cos" data-alt-fn="acos" data-label="cos" data-alt-label="cos⁻¹">cos</button>
+          <button type="button" class="btn btn-sci" data-action="sci-fn" data-fn="tan" data-alt-fn="atan" data-label="tan" data-alt-label="tan⁻¹">tan</button>
+          <button type="button" class="btn btn-sci" data-action="sci-fn" data-fn="ln" data-alt-fn="exp" data-label="ln" data-alt-label="eˣ">ln</button>
+          <button type="button" class="btn btn-sci" data-action="sci-fn" data-fn="log" data-alt-fn="pow10" data-label="log" data-alt-label="10ˣ">log</button>
+
+          <!-- Row 3 -->
+          <button type="button" class="btn btn-sci" data-action="power-fixed" data-exp="2" data-alt-exp="3" data-label="x²" data-alt-label="x³">x²</button>
+          <button type="button" class="btn btn-sci" data-action="sci-fn" data-fn="sqrt" data-alt-fn="cbrt" data-label="√x" data-alt-label="∛x">√x</button>
+          <button type="button" class="btn btn-sci" data-action="reciprocal">1/x</button>
+          <button type="button" class="btn btn-sci" data-action="sci-fn" data-fn="abs" data-alt-fn="abs" data-label="|x|" data-alt-label="|x|">|x|</button>
+          <button type="button" class="btn btn-sci" data-action="const" data-value="π">π</button>
+
+          <!-- Row 4 -->
+          <button type="button" class="btn btn-sci" data-action="const" data-value="e">e</button>
+          <button type="button" class="btn btn-sci" data-action="ee" title="Scientific notation exponent">EE</button>
+          <button type="button" class="btn btn-sci" data-action="sci-fn" data-fn="sinh" data-alt-fn="sinh" data-label="sinh" data-alt-label="sinh">sinh</button>
+          <button type="button" class="btn btn-sci" data-action="sci-fn" data-fn="cosh" data-alt-fn="cosh" data-label="cosh" data-alt-label="cosh">cosh</button>
+          <button type="button" class="btn btn-sci" data-action="backspace" aria-label="Backspace">⌫</button>
+        </div>
+
+        <!-- Standard iOS Keypad -->
+        <div class="keypad" id="standardKeypad">
+          <!-- Row 1 -->
+          <button type="button" class="btn btn-function" data-action="clear" id="clearBtn">AC</button>
+          <button type="button" class="btn btn-function" data-action="negate" aria-label="Toggle sign">±</button>
+          <button type="button" class="btn btn-function" data-action="percent" aria-label="Percent">%</button>
+          <button type="button" class="btn btn-operator" data-action="operator" data-op="÷" aria-label="Divide">÷</button>
+
+          <!-- Row 2 -->
+          <button type="button" class="btn btn-number" data-digit="7">7</button>
+          <button type="button" class="btn btn-number" data-digit="8">8</button>
+          <button type="button" class="btn btn-number" data-digit="9">9</button>
+          <button type="button" class="btn btn-operator" data-action="operator" data-op="×" aria-label="Multiply">×</button>
+
+          <!-- Row 3 -->
+          <button type="button" class="btn btn-number" data-digit="4">4</button>
+          <button type="button" class="btn btn-number" data-digit="5">5</button>
+          <button type="button" class="btn btn-number" data-digit="6">6</button>
+          <button type="button" class="btn btn-operator" data-action="operator" data-op="-" aria-label="Subtract">−</button>
+
+          <!-- Row 4 -->
+          <button type="button" class="btn btn-number" data-digit="1">1</button>
+          <button type="button" class="btn btn-number" data-digit="2">2</button>
+          <button type="button" class="btn btn-number" data-digit="3">3</button>
+          <button type="button" class="btn btn-operator" data-action="operator" data-op="+" aria-label="Add">+</button>
+
+          <!-- Row 5 -->
+          <button type="button" class="btn btn-number btn-zero" data-digit="0">0</button>
+          <button type="button" class="btn btn-number" data-action="decimal" aria-label="Decimal point">.</button>
+          <button type="button" class="btn btn-operator" data-action="calculate" aria-label="Equals">=</button>
+        </div>
+      </section>
+
+      <!-- Keyboard Shortcut Hint -->
+      <p class="keyboard-hint">
+        Keys: 0–9, + − × /, ( ), ^, !, Enter, Backspace, Esc, Ctrl+C
+      </p>
+
+      <!-- iOS Home Bar Indicator -->
+      <div class="home-indicator" aria-hidden="true"></div>
+    </main>
+
+    <!-- Calculation History Panel -->
+    <aside class="history-panel" id="historyPanel" aria-label="Calculation history">
+      <div class="history-header">
+        <div>
+          <h2 class="history-title">History</h2>
+          <p class="history-subtitle" id="historyCount">0 calculations</p>
+        </div>
+        <div class="history-actions">
+          <button type="button" class="clear-history-btn" id="clearHistoryBtn" disabled>Clear</button>
+          <button type="button" class="close-history-btn" id="closeHistoryBtn" aria-label="Close history panel">✕</button>
+        </div>
+      </div>
+
+      <div class="history-list" id="historyList" role="list"></div>
+      <p class="history-empty" id="historyEmpty">No calculations yet. Evaluate an expression to save it here.</p>
+    </aside>
+  </div>
+
+  <div class="sr-only" id="liveAnnouncement" aria-live="polite"></div>
+
+  <script defer src="js/evaluator.js"></script>
+  <script defer src="js/formatter.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# PyInstaller & Inno Setup build outputs
+build/
+dist/
+*.spec
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Release binary artifacts (upload directly to GitHub Releases)
+release/*.exe
+release/*.zip
